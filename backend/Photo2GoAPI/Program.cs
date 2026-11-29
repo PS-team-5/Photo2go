@@ -20,6 +20,8 @@ builder.Services.Configure<ImageUploadOptions>(
     builder.Configuration.GetSection(ImageUploadOptions.SectionName));
 builder.Services.Configure<AiOptions>(
     builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.Configure<RouteGenerationOptions>(
+    builder.Configuration.GetSection(RouteGenerationOptions.SectionName));
 builder.Services.Configure<FormOptions>(options =>
 {
     var imageUploadOptions = builder.Configuration
@@ -28,12 +30,19 @@ builder.Services.Configure<FormOptions>(options =>
 
     options.MultipartBodyLengthLimit = imageUploadOptions.MaxFileSizeInBytes;
 });
+var sqliteConnectionString = SqliteDatabaseSetup.ResolveConnectionString(
+    builder.Configuration,
+    builder.Environment.ContentRootPath);
+SqliteDatabaseSetup.EnsureLegacyLocationsBaseline(sqliteConnectionString);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(sqliteConnectionString));
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<GeneratedRouteService>();
 builder.Services.AddScoped<ImageUploadService>();
 builder.Services.AddScoped<ImageAnalysisService>();
 builder.Services.AddScoped<SimilarPlaceAlgorithService>();
+builder.Services.AddScoped<RecommendationFeedbackStore>();
 // Register the concrete AI provider behind an interface so it can be swapped later.
 builder.Services.AddHttpClient<IImageAnalysisClient, OpenAiImageAnalysisClient>((serviceProvider, client) =>
 {
@@ -54,6 +63,20 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    if (dbContext.Database.IsRelational())
+    {
+        dbContext.Database.Migrate();
+    }
+    else
+    {
+        dbContext.Database.EnsureCreated();
+    }
+}
+
 // Convert infrastructure and provider exceptions into stable API responses.
 app.UseExceptionHandler(errorApp =>
 {
@@ -62,6 +85,9 @@ app.UseExceptionHandler(errorApp =>
         var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
         var imageUploadOptions = context.RequestServices
             .GetRequiredService<IOptions<ImageUploadOptions>>()
+            .Value;
+        var routeGenerationOptions = context.RequestServices
+            .GetRequiredService<IOptions<RouteGenerationOptions>>()
             .Value;
 
         switch (exception)
@@ -89,6 +115,13 @@ app.UseExceptionHandler(errorApp =>
                 await context.Response.WriteAsJsonAsync(new
                 {
                     message = "AI servisas per ilgai neatsake."
+                });
+                return;
+            case RouteGenerationTimeoutException:
+                context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = $"Nepavyko sugeneruoti marsruto per {routeGenerationOptions.TimeoutSeconds} sekundziu. Bandykite dar karta."
                 });
                 return;
             case AiResponseFormatException:
@@ -135,3 +168,7 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program
+{
+}

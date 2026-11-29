@@ -1,6 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# 
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Photo2GoAPI", "backend\Photo2GoAPI\Photo2GoAPI.csproj", "{2A7FAC7E-9A6D-460D-9CC7-6B1BBA3E45A7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Photo2GoAPI.IntegrationTests", "backend\Photo2GoAPI.IntegrationTests\Photo2GoAPI.IntegrationTests.csproj", "{8C35F82A-8C97-4F6A-AE31-9671E3AEAD6D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{12768A2A-C226-4DC2-9386-97D02CB877B6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Photo2GoAPI.UnitTests", "backend\Photo2GoAPI.UnitTests\Photo2GoAPI.UnitTests.csproj", "{493D875B-DA14-403F-9A2B-F1B7687C8145}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,5 +19,16 @@ Global
 		{2A7FAC7E-9A6D-460D-9CC7-6B1BBA3E45A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2A7FAC7E-9A6D-460D-9CC7-6B1BBA3E45A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2A7FAC7E-9A6D-460D-9CC7-6B1BBA3E45A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C35F82A-8C97-4F6A-AE31-9671E3AEAD6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C35F82A-8C97-4F6A-AE31-9671E3AEAD6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C35F82A-8C97-4F6A-AE31-9671E3AEAD6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C35F82A-8C97-4F6A-AE31-9671E3AEAD6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{493D875B-DA14-403F-9A2B-F1B7687C8145}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{493D875B-DA14-403F-9A2B-F1B7687C8145}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{493D875B-DA14-403F-9A2B-F1B7687C8145}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{493D875B-DA14-403F-9A2B-F1B7687C8145}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{493D875B-DA14-403F-9A2B-F1B7687C8145} = {12768A2A-C226-4DC2-9386-97D02CB877B6}
 	EndGlobalSection
 EndGlobal
