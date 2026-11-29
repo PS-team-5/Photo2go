@@ -259,12 +259,7 @@ public class SimilarPlaceAlgorithService
         var normalizedLeft = NormalizeValue(left);
         var normalizedRight = NormalizeValue(right);
 
-        if (string.IsNullOrWhiteSpace(normalizedLeft) || string.IsNullOrWhiteSpace(normalizedRight))
-        {
-            return 0m;
-        }
-
-        if (IsUnknown(normalizedLeft) || IsUnknown(normalizedRight))
+        if (IsMissingOrUnknown(normalizedLeft) || IsMissingOrUnknown(normalizedRight))
         {
             return 0m;
         }
@@ -284,13 +279,7 @@ public class SimilarPlaceAlgorithService
         }
 
         var intersectionCount = leftTokens.Intersect(rightTokens).Count();
-        var unionCount = leftTokens.Union(rightTokens).Count();
-
-        if (unionCount == 0)
-        {
-            return 0m;
-        }
-
+        var unionCount = leftTokens.Count + rightTokens.Count - intersectionCount;
         return (decimal)intersectionCount / unionCount;
     }
 
@@ -301,9 +290,9 @@ public class SimilarPlaceAlgorithService
             : value.Trim().ToLowerInvariant();
     }
 
-    private static bool IsUnknown(string value)
+    private static bool IsMissingOrUnknown(string value)
     {
-        return value is "unknown" or "n/a" or "na" or "null" or "?";
+        return value is "" or "unknown" or "n/a" or "na" or "null" or "?";
     }
 
     private static HashSet<string> Tokenize(string value)

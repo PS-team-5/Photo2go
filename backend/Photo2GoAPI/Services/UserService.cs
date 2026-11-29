@@ -14,25 +14,16 @@ public class UserService
 
     public User? Login(string email, string password)
     {
-        foreach (var user in _db.Users)
-        {
-            if (user.Email == email && user.Password == password)
-            {
-                return user;
-            }
-        }
-
-        return null;
+        return _db.Users.AsEnumerable()
+            .FirstOrDefault(user => user.Email == email && user.Password == password);
     }
 
     public User? Register(User newUser)
     {
-        foreach (var user in _db.Users)
+        if (_db.Users.AsEnumerable().Any(user =>
+                user.Email == newUser.Email || user.Username == newUser.Username))
         {
-            if (user.Email == newUser.Email || user.Username == newUser.Username)
-            {
-                return null;
-            }
+            return null;
         }
 
         _db.Users.Add(newUser);

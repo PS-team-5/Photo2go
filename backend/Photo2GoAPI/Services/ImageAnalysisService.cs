@@ -40,23 +40,24 @@ public class ImageAnalysisService
 
     private static void ValidateResult(ImageAnalysisResult result)
     {
-        if (string.IsNullOrWhiteSpace(result.Name) ||
-            string.IsNullOrWhiteSpace(result.ObjectType) ||
-            string.IsNullOrWhiteSpace(result.ArchitectureStyle) ||
-            string.IsNullOrWhiteSpace(result.Period) ||
-            string.IsNullOrWhiteSpace(result.City))
+        var requiredFields = new[]
+        {
+            result.Name, result.ObjectType, result.ArchitectureStyle, result.Period, result.City
+        };
+        if (requiredFields.Any(string.IsNullOrWhiteSpace))
         {
             throw new AiResponseFormatException("AI atsakymas nepilnas.");
         }
 
-        if (result.Confidence < 0 || result.Confidence > 1)
+        var confidence = result.Confidence;
+        if (confidence is < 0m or > 1m)
         {
             throw new AiResponseFormatException("AI confidence turi buti tarp 0 ir 1.");
         }
 
-        if (result.Confidence < MinimumRecognizedConfidence)
+        if (confidence < MinimumRecognizedConfidence)
         {
-            throw new ObjectNotRecognizedException(result.Confidence, MinimumRecognizedConfidence);
+            throw new ObjectNotRecognizedException(confidence, MinimumRecognizedConfidence);
         }
     }
 }
